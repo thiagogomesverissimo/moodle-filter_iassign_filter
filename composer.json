@@ -1,0 +1,13 @@
+{
+    "name": "thiagogomesverissimo/moodle-filter_iassign_filter",
+    "description": "iAssign filter for Moodle",
+    "type": "moodle-filter",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/thiagogomesverissimo/moodle-filter_iassign_filter",
+    "require": {
+        "composer/installers": "^1.0 || ^2.0"
+    },
+    "extra": {
+        "installer-name": "iassign_filter"
+    }
+}
