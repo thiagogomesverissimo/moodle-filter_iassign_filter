@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @mainpage
  * This is the iAssign (Interactive Assignment) package, an iMath free system to enrich activities in Moodle.
@@ -51,21 +52,20 @@
  * Version File
  * @author Patricia Alves Rodrigues
  * @author Leônidas O. Brandão
- * @version v 1.0 2012/01/10
+ * @version v 1.1 2016/02/13 - v 1.0 2012/10/16
  * @package iassign_filter_version
  * @since 2012/10/10
  * @copyright iMatica (<a href="http://www.matematica.br">iMath</a>) - Computer Science Dep. of IME-USP (Brazil)
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
 /**
  * Moodle core defines constant MOODLE_INTERNAL which shall be used to make sure that the script is included and not called directly.
  */
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_iassign_filter'; // Full name of the plugin (used for diagnostics)
-$plugin->release = '2.1.87 (Build: 2014070100)';	// Human-readable version name
-$plugin->version  = 2014070100;    // The current module version (Date: YYYYMMDDXX)
+$plugin->release = '2.1.88 (Build: 2016021300)';  // Human-readable version name
+$plugin->version = 2016021300;    // The current module version (Date: YYYYMMDDXX)
 $plugin->requires = 2012112900;    // Requires this Moodle version
-$plugin->maturity = MATURITY_STABLE;	// How stable the plugin is: MATURITY_ALPHA, MATURITY_BETA, MATURITY_RC, MATURITY_STABLE (Moodle 2.0 and above)
-$plugin->dependencies = array('mod_iassign' => 2014012100);
+$plugin->maturity = MATURITY_STABLE; // How stable the plugin is: MATURITY_ALPHA, MATURITY_BETA, MATURITY_RC, MATURITY_STABLE (Moodle 2.0 and above)
+$plugin->dependencies = array('mod_iassign' => 2016021300);
