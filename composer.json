@@ -5,7 +5,8 @@
     "license": "GPL-3.0-or-later",
     "homepage": "https://github.com/thiagogomesverissimo/moodle-filter_iassign_filter",
     "require": {
-        "composer/installers": "^1.0 || ^2.0"
+        "moodle/composer-installer": "*",
+        "moodle/moodle": "^5.3"
     },
     "extra": {
         "installer-name": "iassign_filter"

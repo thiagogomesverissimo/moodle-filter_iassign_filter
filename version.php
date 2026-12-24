@@ -64,8 +64,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_iassign_filter'; // Full name of the plugin (used for diagnostics)
-$plugin->release = '2.1.88 (Build: 2016021300)';  // Human-readable version name
-$plugin->version = 2016021300;    // The current module version (Date: YYYYMMDDXX)
-$plugin->requires = 2012112900;    // Requires this Moodle version
+$plugin->release = '1.0.1';  // Human-readable version name
+$plugin->version = 2026122400;    // The current module version (Date: YYYYMMDDXX)
+$plugin->requires = 2026100502;    // Requires this Moodle version
+$plugin->supported = [503, 503]; // Suporta Moodle 5.3
 $plugin->maturity = MATURITY_STABLE; // How stable the plugin is: MATURITY_ALPHA, MATURITY_BETA, MATURITY_RC, MATURITY_STABLE (Moodle 2.0 and above)
 $plugin->dependencies = array('mod_iassign' => 2016021300);
