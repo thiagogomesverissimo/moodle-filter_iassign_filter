@@ -1,43 +1,29 @@
 <?php
 
 /**
- * Filter iAssign
- * 
- * Release Notes:
- * - v 1.4 2017/03/13
- *   + Now is possible to load iVProgH5 inside any Moodle text
- * - v 1.3 2016/02/17
- *   + Now this filter when used by iAssign in activity preview show the menus of iGeom
- *     Called by: '/mod/iassign/locallib.php : function preview_ilm(): $tag_filter_filtered = format_text($tag_filter, FORMAT_MOODLE, array('overflowdiv'=>true, 'allowid'=>true)); // Moodle 3.X'
- *     In 'filter($text, array $options = array())': the new variable '$show_all'
- *     In 'convert_applet($file, $width, $height, $toolbar, $file_string, $fileid, $show_all)': use '$show_all' eventually to avoid "<param name='SOH_ADD' value='ADD'>"
- *   + Now also uses the version 2.0 of iLM standard
- * 
- * - v 1.2 2014/01/10
- *   + Remove comment unread function of filter module.
- * 
- * - v 1.1 2013/10/31
- *   + Fix bugs in message alert in iassign title and remove message alert of the description by cache error.
+ * Filter iAssign (text_filter) - compatible with Moodle 5.x filter API (MDL-82427).
+ *
+ * This class looks for iAssign tags in Moodle text and renders the iLM tools.
  *
  * @author Patricia Alves Rodrigues
- * @author Leônidas O. Brandão
+ * @author Leonidas O. Brandao
  * @contributor Luciano Oliveira Borges
- * @version v 1.3 2016/02/17
- * @package iassign_filter
- * @since 2010/09/27
- * @copyright iMatica (<a href="http://www.matematica.br">iMath</a>) - Computer Science Dep. of IME-USP (Brazil)
+ * @package filter_iassign_filter
+ * @copyright iMatica (http://www.matematica.br) - Computer Science Dep. of IME-USP (Brazil)
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @see moodle_text_filter
  */
+
+namespace filter_iassign_filter;
+
 // Moodle core defines constant MOODLE_INTERNAL which shall be used to make sure that the script is included and not called directly.
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * This class looks for email addresses in Moodle text and
- * hides them using the Moodle obfuscate_text function.
- * @see moodle_text_filter
+ * iAssign text filter.
+ *
+ * @see \core_filters\text_filter
  */
-class filter_iassign_filter extends moodle_text_filter {
+class text_filter extends \core_filters\text_filter {
 
   /**
    * This takes the HTML to be filtered as an argument
@@ -45,14 +31,10 @@ class filter_iassign_filter extends moodle_text_filter {
    * @param array $options An array for option in the filter
    * @return string Return the text with filter
    */
-  function filter ($text, array $options = array()) {
+  public function filter ($text, array $options = array()) {
 
     global $CFG, $DB, $USER, $COURSE;
 
-    //D echo "filter.php: filter: options<br/>";
-    //D foreach ($options as $str1 => $str2) echo " - $str1 = $str2<br/>\n";
-    //TODO: Here reaches '/iassign_filter/filter.php : function 'filter($text, array $options = array())' with parameter 'originalformat=0' (in glossary is 1)
-    //TODO: then, I changed '/iassign_filter/filter.php' (functions 'filter(...) and ) to avoid 'SOH_ADD' if 'originalformat=0'
     $show_all = false;
     if (!isset($options['originalformat']) || $options['originalformat'] == 0)
       $show_all = true;
@@ -106,7 +88,7 @@ class filter_iassign_filter extends moodle_text_filter {
           if ($file) {
             $filename = $file->get_filename();
             $ia_content = $file->get_content();
-            $file_string = utf8_encode($ia_content);
+            $file_string = mb_convert_encoding($ia_content, 'UTF-8', 'ISO-8859-1');
             $output = $this->convert_applet($filename, $width, $height, $toolbar, $file_string, $fileid, $show_all);
           } else {
             $output = "<strong>" . get_string('filenotfound', 'filter_iassign_filter') . "</strong>";
@@ -136,10 +118,10 @@ class filter_iassign_filter extends moodle_text_filter {
    * @param string $toolbar Enable toolbar of applet
    * @param string $file_string The content for applet load
    * @param string $fileid Id for identify of applet
-   * @return string Return html tag with a string  
+   * @return string Return html tag with a string
    */
-  function convert_applet ($file, $width, $height, $toolbar, $file_string, $fileid, $show_all) {
-    global $CFG, $DB, $USER;
+  protected function convert_applet ($file, $width, $height, $toolbar, $file_string, $fileid, $show_all) {
+    global $CFG, $DB, $USER, $OUTPUT;
 
     $tmp = explode(".", $file);
     $ilm_extension = $tmp[1];
@@ -167,7 +149,7 @@ class filter_iassign_filter extends moodle_text_filter {
         $file = $fs->get_file_by_id($fj);
         if (!$file)
           die($OUTPUT->notification(get_string('error_confirms_jar', 'iassign'), 'notifyproblem'));
-        $url = moodle_url::make_pluginfile_url($file->get_contextid(), $file->get_component(), $file->get_filearea(), $file->get_itemid(), $file->get_filepath(), $file->get_filename());
+        $url = \moodle_url::make_pluginfile_url($file->get_contextid(), $file->get_component(), $file->get_filearea(), $file->get_itemid(), $file->get_filepath(), $file->get_filename());
         array_push($file_url, $url);
         }
 
@@ -184,17 +166,14 @@ class filter_iassign_filter extends moodle_text_filter {
         $md_file = $fs->get_file_by_id($fileid);
         $ilm_content_file = $md_file->get_content();
 
-        $id_iLM_security = ilm_security::write_iLM_security($USER->id, $timecreated, -1, $ilm_content_file); // insert in 'iassign_security' from ./mod/iassign/ilm_security.php
+        $id_iLM_security = \ilm_security::write_iLM_security($USER->id, $timecreated, -1, $ilm_content_file); // insert in 'iassign_security' from ./mod/iassign/ilm_security.php
         $paramaux = 'id=' . $id_iLM_security . '&ilmid=' . $iassign_ilm->id  . '&token=' . $token . '&view=0';
         $url_file = $CFG->wwwroot . '/mod/iassign/ilm_security.php?' . $paramaux;
-	//D echo $CFG->wwwroot . '/mod/iassign/ilm/' . $file_class . '?1=1&' . $paramaux . "<br/>\n";
-	//D echo $url_file . "<br/>\n"; // http://localhost/moodle321p/mod/iassign/ilm_security.php?action=preview&id=388&ilmid=7&token=36cde72e2ab2b9ee15fa9dbb2dc037d9&view=0
 
         $paramsStr  = "iLM_PARAM_SendAnswer=false";
         $paramsStr .= "&lang=" . $lang; // get the language defined in Moodle
         $paramsStr .= "&iLM_PARAM_AssignmentURL=true";
         $paramsStr .= "&iLM_PARAM_Assignment=" . urlencode($url_file);
-	//D echo "src=" . $CFG->wwwroot . '/mod/iassign/ilm/' . $file_class . '?' . $paramsStr . "<br/>\n"; // %3F = '?'
 
         $parameters = ' style="width: ' . $width . 'px; height: ' . $height . 'px;" ';
         $output .= "\n" . '<iframe frameborder="0" name="iLM" src="' . $CFG->wwwroot . '/mod/iassign/ilm/' . $file_class . '?' . $paramsStr . '" ' . $parameters . ' id="iLM">' . "\n";
